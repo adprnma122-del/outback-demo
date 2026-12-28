@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -15,11 +15,11 @@ interface OrderSummary {
   items: { name: string; quantity: number; unitPrice: number }[];
 }
 
-export default function SuccessPage() {
+function SuccessContent() {
   const params = useSearchParams();
   const sessionId = params.get('session_id');
-  const paypalOrderId = params.get('token'); // PayPal redirect menambah ?token=
-  const orderNumberDirect = params.get('order'); // simulasi
+  const paypalOrderId = params.get('token');
+  const orderNumberDirect = params.get('order');
 
   const [state, setState] = useState<'loading' | 'done' | 'error'>('loading');
   const [order, setOrder] = useState<OrderSummary | null>(null);
@@ -30,13 +30,11 @@ export default function SuccessPage() {
         let orderNumber: number | null = null;
 
         if (sessionId) {
-          // Stripe
           const r = await fetch(`/api/payments/stripe/session?session_id=${sessionId}`);
           if (!r.ok) throw new Error();
           const d = await r.json();
           orderNumber = d.orderNumber;
         } else if (paypalOrderId) {
-          // PayPal
           const r = await fetch('/api/payments/paypal/capture-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -51,7 +49,6 @@ export default function SuccessPage() {
 
         if (!orderNumber) throw new Error('No order number');
 
-        // Ambil detail order
         const r2 = await fetch(`/api/orders/by-number/${orderNumber}`);
         if (r2.ok) setOrder(await r2.json());
         setState('done');
@@ -90,7 +87,6 @@ export default function SuccessPage() {
     <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center px-4 py-10">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-sm">
-        {/* Checkmark */}
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 14, delay: 0.1 }}
           className="flex justify-center mb-6">
           <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center">
@@ -98,14 +94,12 @@ export default function SuccessPage() {
           </div>
         </motion.div>
 
-        {/* Header */}
         <div className="text-center mb-6">
           <p className="text-white/40 text-sm mb-1">Pembayaran berhasil!</p>
           <h1 className="font-display text-3xl font-bold text-[#D4A843]">{orderNum}</h1>
           {order && <p className="text-white/60 text-sm mt-1">Halo, {order.customerName}!</p>}
         </div>
 
-        {/* Estimasi */}
         <div className="bg-[#1A1A1A] rounded-2xl p-4 mb-4 flex items-center gap-3 border border-[#D4A843]/20">
           <Clock size={20} className="text-[#D4A843] flex-shrink-0" />
           <div>
@@ -118,7 +112,6 @@ export default function SuccessPage() {
           </div>
         </div>
 
-        {/* Ringkasan pesanan */}
         {order && (
           <div className="bg-[#1A1A1A] rounded-2xl p-4 mb-4 border border-white/5">
             <div className="flex items-center gap-2 mb-3">
@@ -140,7 +133,6 @@ export default function SuccessPage() {
           </div>
         )}
 
-        {/* Tombol kembali + lihat struk */}
         <Link href="/">
           <motion.div whileTap={{ scale: 0.97 }}
             className="w-full bg-[#D4A843] hover:bg-[#C8891A] text-black font-bold py-4 rounded-xl text-sm text-center flex items-center justify-center gap-2 transition-colors">
@@ -157,5 +149,21 @@ export default function SuccessPage() {
         )}
       </motion.div>
     </div>
+  );
+}
+
+function LoadingFallback() {
+  return (
+    <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center">
+      <div className="w-10 h-10 border-2 border-[#D4A843] border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
+export default function SuccessPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <SuccessContent />
+    </Suspense>
   );
 }
