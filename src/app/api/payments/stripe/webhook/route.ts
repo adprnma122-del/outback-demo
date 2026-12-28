@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { persistOrder, ValidatedItem } from '@/lib/checkout';
 
 export async function POST(req: Request) {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-04-10' });
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2023-10-16' });
   const sig = req.headers.get('stripe-signature') ?? '';
   const rawBody = Buffer.from(await req.arrayBuffer());
 

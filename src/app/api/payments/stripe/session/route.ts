@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!sessionId) return NextResponse.json({ error: 'session_id required' }, { status: 400 });
 
   try {
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-04-10' });
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2023-10-16' });
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session.payment_status !== 'paid') {

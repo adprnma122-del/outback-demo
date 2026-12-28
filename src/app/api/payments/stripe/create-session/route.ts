@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const { validated, subtotal } = result;
 
     // ── Buat Stripe Checkout Session ────────────────────────────────────────
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-04-10' });
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2023-10-16' });
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = validated.map((v) => ({
