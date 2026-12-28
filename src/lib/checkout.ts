@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { AddOn } from './types';
 
@@ -78,20 +79,21 @@ export async function persistOrder(params: {
   paymentRef?: string | null;
 }) {
   const { validated, subtotal, ...rest } = params;
-  const itemsCreate = validated.map((v) => ({
-    menuItemId: v.menuItemId,
-    quantity: v.quantity,
-    unitPrice: v.unitPrice,
-    addOns: v.addOns,
-    note: v.note,
-  }));
 
   return prisma.order.create({
     data: {
       ...rest,
       total: subtotal,
       paymentStatus: 'paid',
-      items: { create: itemsCreate },
+      items: {
+        create: validated.map((v) => ({
+          menuItemId: v.menuItemId,
+          quantity: v.quantity,
+          unitPrice: v.unitPrice,
+          addOns: v.addOns as unknown as Prisma.InputJsonValue,
+          note: v.note ?? null,
+        })),
+      },
     },
     include: { items: { include: { menuItem: { select: { name: true } } } } },
   });
