@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Menu ────────────────────────────────────────────────────────────────────
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String
+  price       Float
+  category    String   // "Smash Burgers" | "Loaded Fries" | "Cold Drinks" | "Shakes"
+  image       String
+  popular     Boolean  @default(false)
+  available   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems  OrderItem[]
+}
+
+// ─── Add-ons / Toppings (per kategori) ───────────────────────────────────────
+
+model AddOn {
+  id        String  @id @default(cuid())
+  key       String  @unique // kode stabil, mis. brg-cheese
+  label     String
+  price     Float
+  category  String  // sama dengan kategori MenuItem
+  available Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+// ─── Order ───────────────────────────────────────────────────────────────────
+
+model Order {
+  id            String       @id @default(cuid())
+  orderNumber   Int          @unique @default(autoincrement())
+  status        OrderStatus  @default(PENDING)
+  mode          String       // "pickup" | "dine-in"
+  tableNumber   String?
+  customerName  String
+  customerPhone String
+  notes         String?
+  total         Float
+  paymentMethod String       @default("cod") // "stripe" | "paypal" | "simulation"
+  paymentStatus String       @default("unpaid") // "unpaid" | "paid"
+  paymentRef    String?      // Stripe session/payment_intent id atau PayPal order id
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  unitPrice  Float    // harga saat order (snapshot, tidak berubah kalau harga menu berubah)
+  addOns     Json     // AddOn[] → [{id, label, price}]
+  note       String?
+
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+// ─── Store Settings ──────────────────────────────────────────────────────────
+
+model StoreSetting {
+  id           String @id @default("singleton") // selalu 1 baris
+  name         String @default("Outback Smash Burgers")
+  address      String @default("12 Marine Parade, Bondi Beach NSW 2026")
+  hours        String @default("Open 11am–10pm")
+  primaryColor String @default("#D4A843")
+  heroSubtitle String @default("Freshly Smashed Daily — Bondi Beach, Sydney")
+  updatedAt    DateTime @updatedAt
+}

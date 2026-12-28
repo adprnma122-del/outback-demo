@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment variables — JANGAN pernah di-push (berisi password & kunci)
+.env
+.env.local
+.env*.local
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Prisma generated client (di-generate ulang otomatis saat install)
+node_modules/.prisma/
+node_modules/@prisma/client/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
