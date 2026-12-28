@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createHmac } from 'crypto';
 
+export const dynamic = 'force-dynamic';
+
 /** Kode verifikasi deterministik — dibangkitkan dari data order + secret.
  *  Format: OB-0042-261228-A3F9B2C1
  *  Tidak bisa ditebak tanpa RECEIPT_SECRET, tidak perlu kolom DB tambahan. */

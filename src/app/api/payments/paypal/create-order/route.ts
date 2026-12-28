@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { validateAndPrice, isValidAUPhone } from '@/lib/checkout';
 
+export const dynamic = 'force-dynamic';
+
 async function getPayPalToken(): Promise<string> {
   const res = await fetch('https://api-m.sandbox.paypal.com/v1/oauth2/token', {
     method: 'POST',

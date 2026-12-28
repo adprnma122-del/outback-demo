@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { dbQuery } from '@/lib/db-retry';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: Request) {
   const auth = req.headers.get('x-admin-password');
   if (auth !== process.env.ADMIN_PASSWORD) {

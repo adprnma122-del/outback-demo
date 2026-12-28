@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { persistOrder, ValidatedItem } from '@/lib/checkout';
+
+export const dynamic = 'force-dynamic';
 import { prisma } from '@/lib/prisma';
 
 /**

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { dbQuery } from '@/lib/db-retry';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const items = await dbQuery(() =>
     prisma.menuItem.findMany({ orderBy: { sortOrder: 'asc' } })

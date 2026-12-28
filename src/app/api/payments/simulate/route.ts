@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { validateAndPrice, persistOrder } from '@/lib/checkout';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * MODE SIMULASI — untuk menguji alur tanpa Stripe/PayPal.
  * Validasi lebih longgar: nomor HP bebas format, add-on tidak wajib ada di DB.

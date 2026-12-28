@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { dbQuery } from '@/lib/db-retry';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: Request) {
   // Endpoint ini dipakai untuk verifikasi login admin — WAJIB cek password.
   const auth = req.headers.get('x-admin-password');
